@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Village Counter</title>
+
+<style>
+body{
+font-family: Arial;
+background:#f4f4f4;
+text-align:center;
+padding:20px;
+}
+
+.village{
+background:white;
+margin:10px auto;
+padding:15px;
+width:90%;
+max-width:400px;
+border-radius:10px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+button{
+padding:8px 12px;
+border:none;
+background:#2196f3;
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Village Counter</h2>
+
+<div id="list"></div>
+
+<script type="module">
+
+// Firebase import
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+// Firebase config (CONNECTED)
+const firebaseConfig = {
+apiKey: "AIzaSyCg5zVdt9SUZVAcxlK3KIOOWBRTLatrIfc",
+authDomain: "village-counters.firebaseapp.com",
+projectId: "village-counters",
+databaseURL: "https://village-counters-default-rtdb.firebaseio.com",
+storageBucket: "village-counters.firebasestorage.app",
+messagingSenderId: "160413273097",
+appId: "1:160413273097:web:2d4fd5d291ee28b6a13cd8"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const listDiv = document.getElementById("list");
+
+// LIVE LOAD DATA
+const villagesRef = ref(db, "villages");
+
+onValue(villagesRef, (snapshot)=>{
+listDiv.innerHTML = "";
+
+const data = snapshot.val();
+
+if(!data){
+listDiv.innerHTML = "<p>No villages found</p>";
+return;
+}
+
+Object.keys(data).forEach(id=>{
+const v = data[id];
+
+const div = document.createElement("div");
+div.className = "village";
+
+div.innerHTML = `
+<span>${v.name} : ${v.count}</span>
+<button onclick="add('${id}', ${v.count})">+1</button>
+`;
+
+listDiv.appendChild(div);
+});
+
+});
+
+// +1 FUNCTION
+window.add = async function(id, count){
+const villageRef = ref(db, "villages/"+id);
+
+await update(villageRef,{
+count: count + 1
+});
+};
+
+</script>
+
+</body>
+</html>
